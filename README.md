@@ -26,7 +26,7 @@ The full list with safe tests is in [references/checklist.md](references/checkli
 
 This skill is for checking **your own** site or a site you have written permission to test. Scanning or attacking someone else's site without permission is illegal in most countries. The skill refuses when the site's code isn't in your folder, and its probe refuses domains your project doesn't mention. Please don't remove those checks.
 
-The skill holds no exploits or attack lists: only a checklist and a read-only probe. The official version lives at **github.com/Shuba666/web-security-check**; copies elsewhere may be changed.
+The skill holds no exploits or attack lists: only a checklist and a read-only probe. The official version lives at **github.com/evg-el/web-security-check**; copies elsewhere may be changed.
 
 ## Install
 
@@ -42,10 +42,10 @@ It uses the open [Agent Skills](https://agentskills.io) format: a folder with `S
 For example, Codex for all projects:
 
 ```bash
-git clone https://github.com/Shuba666/web-security-check ~/.agents/skills/web-security-check
+git clone https://github.com/evg-el/web-security-check ~/.agents/skills/web-security-check
 ```
 
-**Any agent at once:** `npx skills add Shuba666/web-security-check` puts it in the right folder for the agents it finds.
+**Any agent at once:** `npx skills add evg-el/web-security-check` puts it in the right folder for the agents it finds.
 
 **Claude.ai / Claude desktop app:** download the repo as a ZIP (Code → Download ZIP), then upload it in Settings → Capabilities → Skills.
 
