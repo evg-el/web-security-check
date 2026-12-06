@@ -22,6 +22,12 @@ The full list with safe tests is in [references/checklist.md](references/checkli
 - Fixes need your OK; deploys need an explicit "deploy".
 - After deploy it re-checks in a real browser, because CDNs inject scripts that a new CSP can silently block.
 
+## Responsible use
+
+This skill is for checking **your own** site or a site you have written permission to test. Scanning or attacking someone else's site without permission is illegal in most countries. The skill refuses when the site's code isn't in your folder, and its probe refuses domains your project doesn't mention. Please don't remove those checks.
+
+The skill holds no exploits or attack lists: only a checklist and a read-only probe. The official version lives at **github.com/Shuba666/web-security-check**; copies elsewhere may be changed.
+
 ## Install
 
 It uses the open [Agent Skills](https://agentskills.io) format: a folder with `SKILL.md`. Put the folder where your agent looks for skills.
