@@ -6,7 +6,7 @@ Each item: **what to look at**, **safe test**, **fixed when**. Items 1–14 are 
 
 1. **Type /admin.** Look: does the admin page or its API return data without auth? Test: open `/admin`, `/admin.html`, and call admin API routes without the key. Fixed when: the page may load, but every admin API answers 401/403 with no data.
 2. **Change the ID in a link.** Look: `?id=`, `/players/:id`, `/orders/:id`. Test: open other IDs; compare what's returned with what the page should show. Also check write endpoints: can a non-owner edit someone else's record (e.g. an already confirmed result)? Fixed when: other IDs show only public fields, and writes check ownership/role on the server.
-3. **API key in the browser.** Look: secrets in JS bundles, HTML, `localStorage` defaults, network requests to paid APIs. Test: grep the built front-end for `key`, `secret`, `token`, `sk-`, `AIza`. Fixed when: only public keys ship to the browser; paid calls go through the server.
+3. **API key in the browser.** Look: secrets in JS bundles, HTML, `localStorage` defaults, network requests to paid APIs. Test: grep the built front-end for `key`, `secret`, `token`, `sk-`, `sk_live`, `sk_test`, `AIza`. Name a found key by its prefix only. Fixed when: only public keys ship to the browser; paid calls go through the server.
 4. **Change the price.** Look: does the server trust a price/total sent by the client? Fixed when: the server recomputes totals from its own data. N/A without payments.
 5. **Order −1 items.** Look: quantity/amount validation. Fixed when: the server rejects negative, zero, fractional and huge values.
 6. **Fake payment.** Look: is "paid" set by the client redirect, or by a verified webhook from the payment provider? Fixed when: only a signed webhook marks an order paid.

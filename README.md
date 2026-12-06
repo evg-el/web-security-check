@@ -23,13 +23,19 @@ The full list with safe tests is in [references/checklist.md](references/checkli
 
 ## Install
 
-Copy the folder into your skills directory:
+**Claude Code, all your projects:**
 
 ```bash
 git clone https://github.com/Shuba666/web-security-check ~/.claude/skills/web-security-check
 ```
 
-Then ask Claude something like "check my site for security holes" from inside your project.
+**Claude Code, one project:** clone it into `.claude/skills/web-security-check` inside that project.
+
+**Claude.ai / Claude desktop app:** download the repo as a ZIP (Code → Download ZIP), then upload it in Settings → Capabilities → Skills.
+
+Then open your project and say something like "check my site for security" — in any language.
+
+The outside check (`scripts/probe.sh`) needs `bash` and `curl`: built in on macOS and Linux; on Windows use Git Bash or WSL. Without them Claude still does the code review and runs the same checks by hand.
 
 ## Quick outside check without Claude
 

@@ -8,16 +8,21 @@ ok()   { printf '  OK    %s\n' "$*"; }
 warn() { printf '  WARN  %s\n' "$*"; }
 code() { curl -s -o /dev/null -w '%{http_code}' -m 15 --path-as-is "$@"; }
 
+# 000 = no answer; without this a crashed server would pass every check below
+alive() { [ "$(code "$URL/")" != 000 ] || { echo "  ERROR the site stopped answering (crash? this is a finding too)"; exit 1; }; }
+alive
+
 echo "Exposed files (should not be 200):"
-for p in /.git/HEAD /.git/config /.env /.env.local /config.json /data.sqlite /db.sqlite /database.sqlite \
-         /backup.zip /backups/ /server.js /app.js /index.js /package.json /package-lock.json \
+for p in /.git/HEAD /.git/config /.env /.env.local /config.json /data.sqlite /db.sqlite /database.sqlite /app.db /shop.db /data.db \
+         /backup.zip /backups/ /server.js /package.json /package-lock.json \
          /node_modules/ /.DS_Store /.claude/ /docker-compose.yml /../server.js; do
   c=$(code "$URL$p")
   # shortcut: a SPA that answers 200 with index.html for every path shows up here as WARN; open those by hand
-  [ "$c" = 200 ] && warn "$p answers 200" || ok "$p -> $c"
+  case "$c" in 200) warn "$p answers 200";; 000) warn "$p: no answer"; alive;; *) ok "$p -> $c";; esac
 done
+alive
 
-echo "HTTPS:"
+echo "HTTPS (skip for a local http://127.0.0.1 run):"
 loc=$(curl -sI -m 15 "http://$HOST/" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}')
 case "$loc" in https://*) ok "http redirects to $loc";; *) warn "http does not redirect to https";; esac
 

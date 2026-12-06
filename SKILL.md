@@ -15,7 +15,7 @@ These keep the check safe. They matter more than finding everything.
 - **Production is read-only.** On the live site, only open pages and send requests that change nothing: no test sign-ups, no test scores, no writes through the admin. Prove write-side bugs on a local copy instead.
 - **No brute force against production.** Check *whether* there's a rate limit by reading the code, and try the limit on a local server.
 - **Never print secrets.** To judge an admin key or password, print its length and character set, never the value. Don't echo `.env` files.
-- **Back up before testing writes locally**, and restore afterwards.
+- **Back up before testing writes locally**, and afterwards return the project to exactly its state before the check, including deleting files the run created (a database that didn't exist before, logs).
 - **Fix only with the user's OK, deploy only on an explicit "deploy".** Pushing to the main branch often deploys; treat it as an outward-facing action.
 
 ## Workflow
@@ -28,6 +28,8 @@ Read the code before probing anything. Find:
 - every place data **goes out** into HTML (`innerHTML`, template strings, server templates);
 - how the admin is protected (password, key, session) and where the key lives in the browser.
 
+**Not deployed yet?** Run it locally and test against `http://127.0.0.1:<port>`. Https, HSTS, TLS and CDN checks become items in "What you need to do yourself" at deploy time, not findings. Run the local server under a restart loop (`while true; do node server.js; done &`, stop it with `kill %1`) and count crashes in its output: a request that kills the server is a finding on its own.
+
 ### 2. Run the checklist
 
 Go through `references/checklist.md`. Each item says what to look at, how to test it safely, and what "fixed" looks like. Mark items that don't apply (no payments, no uploads) as "not applicable" rather than skipping them silently: the user wants to see the whole list.
@@ -38,7 +40,7 @@ For the outside view of a live site, run:
 bash scripts/probe.sh https://example.com
 ```
 
-It checks exposed files (`.git`, `.env`, the database, backups, source), security headers, http→https, CORS and cookies. It only sends GET/HEAD/OPTIONS requests.
+It checks exposed files (`.git`, `.env`, the database, backups, source), security headers, http→https, CORS and cookies. It only sends GET/HEAD/OPTIONS requests. If the site stops answering mid-run it says so and stops; don't read the earlier lines as a pass. Also try the real database file name you found in step 1.
 
 ### 3. Report
 
@@ -50,6 +52,7 @@ Use this structure, in the user's language, plain words, no jargon without a one
 **Minor** — hardening, nice to have
 **Checked, fine** — what was tested and passed (one line each)
 **Not applicable** — checklist items the app doesn't have
+**Not tested** — what you skipped and why
 **What you need to do yourself** — settings only the user can change (DNS, CDN, hosting panel, account 2FA)
 ```
 
@@ -57,14 +60,18 @@ For each finding: what an attacker could do, how you know (what you tested), and
 
 ### 4. Fix
 
+Before the first edit, make sure you can show a diff: use git if the project has it, otherwise copy the files you'll touch to a scratch folder.
+
 One small change per problem, at the root:
-- **Sanitize where data enters, not on every page.** If text from the admin or an external sheet is rendered with `innerHTML` across many pages, dropping `< > "` at the server's entry point protects them all in a few lines. Escaping on output is the textbook fix; choose by how many render sites there are, and say which you chose.
+- **Sanitize where data enters, not on every page.** If text from the admin or an external sheet is rendered with `innerHTML` across many pages, dropping `< > "` at the server's entry point protects them all in a few lines. Escaping on output is the textbook fix; choose by how many render sites there are, and say which you chose. Entry-side stripping doesn't clean payloads already stored, so ask the user whether to clean existing data.
 - **Rate limits behind a CDN** must key on the real visitor IP (e.g. `CF-Connecting-IP`), or everyone shares one bucket.
 - **Compare secrets in constant time** (`crypto.timingSafeEqual`) and lock out after N failures.
 - **`npm audit fix`** (or the stack's equivalent) for known vulnerable dependencies.
-- **Production error handler** that returns a short message, not stack traces with file paths.
+- **Production error handler** that returns a short message, not stack traces with file paths. If you can't trigger a 500 any more, say the check was by reading the code.
+- **CSP and inline scripts:** a strict CSP silently breaks inline `<script>` and `onclick=`. Move inline JS to a file (or allow `'unsafe-inline'` for scripts and say why), then open the page in a browser and read the console before calling it fixed.
+- **Fixes that need a secret** (rotating a weak key, revoking a leaked one) are the user's to do: list them in "What you need to do yourself". A startup warning for a weak key is a fine code-side nudge.
 
-Test each fix on a local server, including the attack it blocks. Restore local data. Show the diff and wait for "deploy".
+Test each fix on a local server, including the attack it blocks. Test rate limits and lockouts last, then restart the server and show the correct key still works. Restore local data. Show the diff and wait for "deploy".
 
 ### 5. Verify after deploy
 
