@@ -1,6 +1,6 @@
 ---
 name: web-security-check
-description: Security check for a small web app, site or online shop you own — a club site, side project, MVP, store, landing page with a form, a Node/Express or similar backend behind Cloudflare. Walks a 14-point attacker checklist (admin URL, changing IDs in links, keys in the browser, prices and payments, brute-forcing the login, scripts in names, file uploads, secrets on GitHub, SQL injection) plus server and header checks, reports findings in plain language, then fixes them one by one with the user's OK. Use this whenever the user asks to check, audit, test, pentest or "harden" their own site or app, asks "is my site/shop secure", "can someone hack it", "are there holes before launch", shares a security checklist, or wants a pre-launch security pass — in any language (e.g. «проверь мой сайт», «можно ли взломать мой магазин»), even if they don't say "audit" or "security".
+description: Security check for any website or web app the user owns, on any stack (Node, Python, PHP, Ruby, Go, static sites, WordPress, Next.js, Firebase/Supabase backends), deployed or still local. Walks a 14-point attacker checklist (admin pages, changing IDs in links, secret keys in the browser, prices and payments, login brute-force, scripts in user input, file uploads, secrets in git, SQL injection) plus exposed files, headers, https and server checks, reports what to fix and where in plain language, then fixes it one change at a time with the user's OK. Use this whenever the user wants their own site, app or project checked for security — "check my site", "is it secure", "can it be hacked", "find vulnerabilities", "any holes before launch", a security checklist or a pentest — in any language (e.g. «проверь мой сайт», «можно ли взломать мой проект», «найди уязвимости»), even if they don't say "security".
 ---
 
 # Web security check
@@ -67,9 +67,9 @@ Before the first edit, make sure you can show a diff: use git if the project has
 One small change per problem, at the root:
 - **Sanitize where data enters, not on every page.** If text from the admin or an external sheet is rendered with `innerHTML` across many pages, dropping `< > "` at the server's entry point protects them all in a few lines. Escaping on output is the textbook fix; choose by how many render sites there are, and say which you chose. Entry-side stripping doesn't clean payloads already stored, so ask the user whether to clean existing data.
 - **Rate limits behind a CDN** must key on the real visitor IP (e.g. `CF-Connecting-IP`), or everyone shares one bucket.
-- **Compare secrets in constant time** (`crypto.timingSafeEqual`) and lock out after N failures.
+- **Compare secrets in constant time** (`crypto.timingSafeEqual`, `hmac.compare_digest`, `hash_equals` — whatever the stack has) and lock out after N failures.
 - **`npm audit fix`** (or the stack's equivalent) for known vulnerable dependencies.
-- **Production error handler** that returns a short message, not stack traces with file paths. If you can't trigger a 500 any more, say the check was by reading the code.
+- **Production error handler** that returns a short message, not stack traces with file paths (and debug mode off: `DEBUG=False`, `display_errors=Off`, `NODE_ENV=production`). If you can't trigger a 500 any more, say the check was by reading the code.
 - **CSP and inline scripts:** a strict CSP silently breaks inline `<script>` and `onclick=`. Move inline JS to a file (or allow `'unsafe-inline'` for scripts and say why), then open the page in a browser and read the console before calling it fixed.
 - **Fixes that need a secret** (rotating a weak key, revoking a leaked one) are the user's to do: list them in "What you need to do yourself". A startup warning for a weak key is a fine code-side nudge.
 

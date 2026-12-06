@@ -1,6 +1,6 @@
 # web-security-check
 
-A Claude skill that runs a practical security check on a small web app you own: a club site, a side project, an MVP. Then it fixes what it finds, one change at a time, with your OK.
+A Claude skill that runs a practical security check on any website or web app you own, on any stack. Then it fixes what it finds, one change at a time, with your OK.
 
 It started as a real check of a small Node/Express site behind Cloudflare. That run found and fixed seven issues: an admin code with no limit on guesses, a rate limit shared by every visitor, scores anyone could rewrite, vulnerable dependencies, HTML injection through admin and spreadsheet data, no https redirect, and no Content-Security-Policy.
 

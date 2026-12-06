@@ -15,7 +15,7 @@ alive
 echo "Exposed files (should not be 200):"
 for p in /.git/HEAD /.git/config /.env /.env.local /config.json /data.sqlite /db.sqlite /database.sqlite /app.db /shop.db /data.db \
          /backup.zip /backups/ /server.js /package.json /package-lock.json \
-         /node_modules/ /.DS_Store /.claude/ /docker-compose.yml /../server.js; do
+         /node_modules/ /.env.production /wp-config.php.bak /phpinfo.php /.DS_Store /.claude/ /docker-compose.yml /../server.js; do
   c=$(code "$URL$p")
   # shortcut: a SPA that answers 200 with index.html for every path shows up here as WARN; open those by hand
   case "$c" in 200) warn "$p answers 200";; 000) warn "$p: no answer"; alive;; *) ok "$p -> $c";; esac
