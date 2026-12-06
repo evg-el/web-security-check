@@ -1,6 +1,6 @@
 ---
 name: web-security-check
-description: Security check for a small web app or site you own — a club site, side project, MVP, landing page with a form, a Node/Express or similar backend behind Cloudflare. Walks a 14-point attacker checklist (admin URL, changing IDs in links, keys in the browser, prices and payments, brute-forcing the login, scripts in names, file uploads, secrets on GitHub, SQL injection) plus server and header checks, reports findings in plain language, then fixes them one by one with the user's OK. Use this whenever the user asks to check, audit, test, pentest or "harden" their own site or app, asks "is my site secure / can it be hacked", shares a security checklist, or wants a pre-launch security pass — even if they don't say "audit".
+description: Security check for a small web app, site or online shop you own — a club site, side project, MVP, store, landing page with a form, a Node/Express or similar backend behind Cloudflare. Walks a 14-point attacker checklist (admin URL, changing IDs in links, keys in the browser, prices and payments, brute-forcing the login, scripts in names, file uploads, secrets on GitHub, SQL injection) plus server and header checks, reports findings in plain language, then fixes them one by one with the user's OK. Use this whenever the user asks to check, audit, test, pentest or "harden" their own site or app, asks "is my site/shop secure", "can someone hack it", "are there holes before launch", shares a security checklist, or wants a pre-launch security pass — in any language (e.g. «проверь мой сайт», «можно ли взломать мой магазин»), even if they don't say "audit" or "security".
 ---
 
 # Web security check
@@ -21,6 +21,8 @@ These keep the check safe. They matter more than finding everything.
 ## Workflow
 
 ### 1. Map the app (5 minutes)
+
+If the user gave no URL or path, the project in the current folder is the site: start reading it now, don't ask first. Ask for the live URL only after reading, if it isn't in the code or config.
 
 Read the code before probing anything. Find:
 - the stack, how it's deployed, and what sits in front (Cloudflare, nginx, a PaaS);
