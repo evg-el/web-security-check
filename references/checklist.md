@@ -1,6 +1,6 @@
 # Checklist
 
-Each item: **what to look at**, **safe test**, **fixed when**. Items 1–14 are the classic "how would I hack this site" list; the rest are what small sites usually miss.
+Each item: **what to look at**, **safe test**, **fixed when**. Every "Test" runs against a local copy started from the project folder (`localhost`), never against the live site. Items 1–14 are the classic "how would I hack this site" list; the rest are what small sites usually miss.
 
 ## The 14 attacker moves
 

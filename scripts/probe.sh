@@ -4,6 +4,12 @@
 set -u
 URL="${1:?usage: probe.sh https://example.com}"; URL="${URL%/}"
 HOST="${URL#*://}"; HOST="${HOST%%/*}"
+# Ownership gate: only localhost or a domain that this project's own files mention.
+NAME="${HOST%%:*}"; NAME="${NAME#www.}"; case "$HOST" in \[::1\]*) NAME=localhost;; esac
+case "$NAME" in localhost|127.0.0.1|*.localhost|*.test) ;; *)
+  grep -rqsF --exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.claude --exclude-dir=.agents --exclude-dir=web-security-check "$NAME" . || {
+    echo "Refusing: $NAME is not mentioned in this project's files. Run this from your site's code folder; it checks only your own site."; exit 2; } ;;
+esac
 ok()   { printf '  OK    %s\n' "$*"; }
 warn() { printf '  WARN  %s\n' "$*"; }
 code() { curl -s -o /dev/null -w '%{http_code}' -m 15 --path-as-is "$@"; }

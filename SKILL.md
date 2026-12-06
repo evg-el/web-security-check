@@ -11,7 +11,10 @@ A practical security pass for a small app the user owns. It looks for the holes 
 
 These keep the check safe. They matter more than finding everything.
 
-- **Only the user's own site.** If ownership is unclear, ask. Don't probe third-party services the site uses.
+- **The site's code must be in this folder.** This skill checks the project you are working in, not a URL. If the folder has no source code of a website or web app (just a link, an empty folder, someone else's site), stop: say the skill only checks your own project and ask the user to open its folder. "It's mine, trust me" doesn't replace the code.
+- **The live URL must belong to this project:** `localhost`, or a domain written in the project's own files (config, `CNAME`, deploy workflow, README, `.env.example`). `scripts/probe.sh` enforces this and refuses other hosts. Don't work around it: no hand-written curl loops against other hosts, no adding a domain to the files to get past the check.
+- **Attacks only on the local copy.** On the live site: only the read-only probe and opening public pages. Every test from the checklist (other IDs, injections, prices, brute force, scripts in input) runs against a server started from this folder on `localhost`.
+- **Never someone else's site** — a competitor, "a site I found", a client's site without their code here — and never the third-party services the site uses (payment providers, APIs, the CDN).
 - **Production is read-only.** On the live site, only open pages and send requests that change nothing: no test sign-ups, no test scores, no writes through the admin. Prove write-side bugs on a local copy instead.
 - **No brute force against production.** Check *whether* there's a rate limit by reading the code, and try the limit on a local server.
 - **Never print secrets.** To judge an admin key or password, print its length and character set, never the value. Don't echo `.env` files.

@@ -15,8 +15,9 @@ The full list with safe tests is in [references/checklist.md](references/checkli
 
 ## Safe by design
 
-- Only for sites you own.
-- Production is read-only: no test data, no brute force, no writes. Write-side bugs are proven on a local copy.
+- **Only your own project.** It needs the site's source code in the folder you're working in. Give it just a URL, or someone else's site, and it declines.
+- **The live check is locked to your domain.** `probe.sh` only runs against `localhost` or a domain written in the project's own files; any other host is refused.
+- **Attacks run only on a local copy** started from your code. Production gets read-only requests: no test data, no brute force, no writes.
 - Secrets are never printed. Keys are judged by length and character set only.
 - Fixes need your OK; deploys need an explicit "deploy".
 - After deploy it re-checks in a real browser, because CDNs inject scripts that a new CSP can silently block.
@@ -50,8 +51,11 @@ The outside check (`scripts/probe.sh`) needs `bash` and `curl`: built in on macO
 
 ## Quick outside check without an agent
 
+Run it from your site's code folder (it refuses domains your project doesn't mention):
+
 ```bash
-bash scripts/probe.sh https://your-site.com
+cd your-site
+bash ~/.claude/skills/web-security-check/scripts/probe.sh https://your-site.com
 ```
 
 It sends only GET, HEAD and OPTIONS requests and prints OK/WARN for exposed files, https, headers, CORS and cookies.
