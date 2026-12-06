@@ -1,6 +1,6 @@
 # web-security-check
 
-A Claude skill that runs a practical security check on any website or web app you own, on any stack. Then it fixes what it finds, one change at a time, with your OK.
+An AI agent skill (works in Claude, Codex, Cursor, Copilot, Gemini CLI and any agent that reads `SKILL.md`) that runs a practical security check on any website or web app you own, on any stack. Then it fixes what it finds, one change at a time, with your OK.
 
 It started as a real check of a small Node/Express site behind Cloudflare. That run found and fixed seven issues: an admin code with no limit on guesses, a rate limit shared by every visitor, scores anyone could rewrite, vulnerable dependencies, HTML injection through admin and spreadsheet data, no https redirect, and no Content-Security-Policy.
 
@@ -23,21 +23,32 @@ The full list with safe tests is in [references/checklist.md](references/checkli
 
 ## Install
 
-**Claude Code, all your projects:**
+It uses the open [Agent Skills](https://agentskills.io) format: a folder with `SKILL.md`. Put the folder where your agent looks for skills.
+
+| Agent | All projects | One project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| GitHub Copilot | — | `.github/skills/` |
+| Cursor, Gemini CLI, others | see below | see below |
+
+For example, Codex for all projects:
 
 ```bash
-git clone https://github.com/Shuba666/web-security-check ~/.claude/skills/web-security-check
+git clone https://github.com/Shuba666/web-security-check ~/.agents/skills/web-security-check
 ```
 
-**Claude Code, one project:** clone it into `.claude/skills/web-security-check` inside that project.
+**Any agent at once:** `npx skills add Shuba666/web-security-check` puts it in the right folder for the agents it finds.
 
 **Claude.ai / Claude desktop app:** download the repo as a ZIP (Code → Download ZIP), then upload it in Settings → Capabilities → Skills.
 
+**Agent without skill support:** clone the repo anywhere and add one line to your project's `AGENTS.md` (or just say it in chat): *"For security checks, read and follow `<path>/web-security-check/SKILL.md`."*
+
 Then open your project and say something like "check my site for security" — in any language.
 
-The outside check (`scripts/probe.sh`) needs `bash` and `curl`: built in on macOS and Linux; on Windows use Git Bash or WSL. Without them Claude still does the code review and runs the same checks by hand.
+The outside check (`scripts/probe.sh`) needs `bash` and `curl`: built in on macOS and Linux; on Windows use Git Bash or WSL. Without them the agent still does the code review and runs the same checks by hand.
 
-## Quick outside check without Claude
+## Quick outside check without an agent
 
 ```bash
 bash scripts/probe.sh https://your-site.com
